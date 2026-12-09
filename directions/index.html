@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيق الجوهرة — اتجاهات شاشة اليوم</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  des-110 · Phase 2.5 direction comparison template (references/18-direction-exploration.md §5).
+  Copy to design/explore/<slug>.html, then fill TWO places:
+
+  1. In the <script>, replace the whole token  DIRECTIONS_META-null-END  (written there as a
+     comment, the word null, and an END comment — it appears once) with JSON:
+     {
+       "project": "منصة حجوزات العيادات",
+       "mode": "identity",                       // identity | structure
+       "decisionRow": "تبي ثقة هادئة ← الأول · تبي حيوية ← الثاني · تبي سرعة قرار ← الثالث",
+       "directions": [
+         { "id": "calm", "name": "سجلّ طبي هادئ", "thesis": "…الجملة الموجِّهة…",
+           "axis": "الكثافة — منخفضة", "gains": "…", "costs": "…", "whenRight": "…",
+           "fromReference": "المبدأ ٢" }          // optional
+       ]
+     }
+
+  2. Replace the comment  DIRECTIONS-GO-HERE  inside <div class="stage"> with one
+     <section class="dir" data-id="calm"> … </section> per direction (same ids as the JSON).
+     - Prefix ALL of a direction's CSS with its own class, e.g. .d-calm h1 { … }, and put it
+       in a <style> inside that section. No bleed between directions.
+     - Make it responsive with  @container stage (max-width: 480px) { … }  — NOT @media —
+       so the desktop/mobile toggle on this page works.
+     - Mark anything that needs data/features that do not exist yet with
+       <span class="aspirational">طموح</span>.
+     - Real content only, same content in every direction. The chrome below is fixed —
+       do not restyle it with the project's identity.
+  No external scripts or network calls.
+-->
+<style>
+  :root {
+    --c-bg: #f4f4f2; --c-surface: #ffffff; --c-ink: #1a1a19; --c-muted: #686862;
+    --c-line: #dcdcd6; --c-accent: #2b59ff; --c-accent-ink: #ffffff; --c-warn-bg: #fff1d6; --c-warn: #8a5300;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --c-bg: #111110; --c-surface: #1b1b1a; --c-ink: #ececE7; --c-muted: #9b9b95;
+      --c-line: #2f2f2c; --c-accent: #7d9bff; --c-accent-ink: #0c0c0c; --c-warn-bg: #33250d; --c-warn: #f2be6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--c-bg); color: var(--c-ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  .chrome { max-width: 1440px; margin: 0 auto; padding: 16px; }
+  .chrome h1 { font-size: 20px; margin: 0 0 4px; }
+  .chrome .sub { color: var(--c-muted); margin: 0 0 14px; }
+  .tw { overflow-x: auto; border: 1px solid var(--c-line); border-radius: 10px; background: var(--c-surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+  th, td { text-align: start; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--c-line); }
+  th { color: var(--c-muted); font-weight: 600; }
+  tr.current td { background: color-mix(in srgb, var(--c-accent) 10%, transparent); }
+  tr:last-child td { border-bottom: 0; }
+  td button.link { all: unset; cursor: pointer; font-weight: 600; text-decoration: underline; }
+  .bar { position: sticky; top: 0; z-index: 10; background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
+  .bar .chrome { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-block: 10px; }
+  .picker, .widths { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bar button {
+    font: inherit; font-size: 14px; border: 1px solid var(--c-line); background: var(--c-surface); color: var(--c-ink);
+    border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  }
+  .bar button[aria-pressed="true"] { background: var(--c-accent); color: var(--c-accent-ink); border-color: var(--c-accent); }
+  .bar button:focus-visible, td button.link:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+  .thesis { margin: 12px 0 0; padding: 10px 12px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 10px; }
+  .thesis b { display: block; }
+  .viewport { padding: 16px 0 40px; }
+  .stage {
+    container-type: inline-size; container-name: stage;
+    margin: 0 auto; width: 100%; background: #fff; color: #000;
+    border: 1px solid var(--c-line); border-radius: 12px; overflow: hidden;
+  }
+  .stage.mobile { max-width: 390px; }
+  .dir[hidden] { display: none; }
+  .aspirational {
+    display: inline-block; font: 600 11px/1.4 system-ui, sans-serif; color: #8a5300; background: #fff1d6;
+    border: 1px dashed #c98a1f; border-radius: 4px; padding: 0 4px; margin-inline: 4px; vertical-align: middle;
+  }
+  .decision { margin: 0 0 24px; padding: 12px 14px; border-inline-start: 3px solid var(--c-accent); background: var(--c-surface); border-radius: 6px; }
+  .empty { padding: 40px 16px; text-align: center; color: #666; }
+</style>
+</head>
+<body>
+<div class="chrome">
+  <h1 id="title">مقارنة الاتجاهات</h1>
+  <p class="sub" id="sub"></p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>الاتجاه</th><th>المحور</th><th>يكسب</th><th>يخسر</th><th>صحيح متى</th></tr></thead>
+      <tbody id="summary"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="chrome">
+    <div class="picker" id="picker" role="group" aria-label="الاتجاهات"></div>
+    <div class="widths" role="group" aria-label="المقاس">
+      <button type="button" data-w="desktop" aria-pressed="false">ديسكتوب</button>
+      <button type="button" data-w="mobile" aria-pressed="true">جوال</button>
+    </div>
+  </div>
+</div>
+
+<div class="chrome">
+  <div class="thesis" id="thesis" aria-live="polite"></div>
+  <div class="viewport">
+    <div class="stage mobile" id="stage">
+      <section class="dir d-hero" data-id="hero" dir="rtl" lang="ar"><style>
+.d-hero{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;background:#f9f9f9;color:#1a1c1c;font-size:15px;line-height:1.7;display:flex;flex-direction:column;min-height:844px;--m:#610000;--m2:#8b0000;--mut:#5a5f66;--line:#e2e2e2;--tint:#fbeceb}
+.d-hero *{box-sizing:border-box;margin:0}
+.d-hero button,.d-hero a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+.d-hero button{border:0;background:none}
+.d-hero button:focus-visible,.d-hero a:focus-visible{outline:2px solid var(--m2);outline-offset:2px}
+.d-hero-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
+.d-hero-hd h2{font-size:28px;font-weight:700;line-height:1.3}
+.d-hero-hd p{color:var(--mut);font-size:14px}
+.d-hero-acts{display:flex;gap:4px;align-items:center}
+.d-hero-acts button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;position:relative;font-size:22px;color:#1a1c1c}
+.d-hero-acts .bell i{position:absolute;top:6px;inset-inline-end:6px;background:var(--m2);color:#fff;font:600 11px/16px system-ui;min-width:16px;border-radius:8px;text-align:center;font-style:normal}
+.d-hero-acts .av{background:#e8e8e8;font-size:16px;font-weight:600;width:36px;height:36px;margin-inline-start:4px}
+.d-hero-body{flex:1;padding:0 16px 16px}
+.d-hero-tabs{display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px 18px}
+.d-hero-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);min-height:48px;justify-content:center;position:relative}
+.d-hero-tabs a.on{color:var(--m);font-weight:600}
+.d-hero-tabs i{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);background:var(--m2);color:#fff;font:600 11px/16px system-ui;min-width:16px;border-radius:8px;text-align:center;font-style:normal}
+.d-hero .ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+
+.d-hero .alert{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--m2);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.d-hero .alert button{color:var(--m);font-weight:600;min-height:44px;padding:0 8px;white-space:nowrap}
+.d-hero .hero{background:var(--m);color:#fff;border-radius:20px;padding:18px}
+.d-hero .hero .lbl{display:flex;justify-content:space-between;font-size:13px;color:#ffdad4}
+.d-hero .hero .t{font-size:56px;font-weight:700;line-height:1.15;margin:4px 0}
+.d-hero .hero strong{display:block;font-size:18px;font-weight:600;line-height:1.6}
+.d-hero .hero p{color:#ffdad4;font-size:14px}
+.d-hero .hero .btns{display:flex;gap:8px;margin-top:14px}
+.d-hero .hero .btns button{flex:1;min-height:48px;border-radius:12px;font-weight:600;font-size:15px}
+.d-hero .hero .btns .pri{background:#fff;color:var(--m)}
+.d-hero .hero .btns .sec{border:1px solid #ffb4a8;color:#fff}
+.d-hero h3{font-size:14px;font-weight:600;color:var(--mut);margin:20px 4px 8px;display:flex;justify-content:space-between}
+.d-hero h3 span{font-weight:500}
+.d-hero .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.d-hero .row{display:flex;gap:12px;padding:14px;align-items:flex-start;border-top:1px solid var(--line)}
+.d-hero .row:first-child{border-top:0}
+.d-hero .row>b{font-size:17px;font-weight:600;min-width:58px}
+.d-hero .row strong{font-weight:600;font-size:15px;display:block}
+.d-hero .row p{color:var(--mut);font-size:13px}
+.d-hero .row em{display:inline-block;font-style:normal;font-size:12px;font-weight:600;color:var(--m2);background:var(--tint);border-radius:6px;padding:0 8px;margin-top:4px}
+.d-hero .row>div{flex:1}
+.d-hero .call{width:44px;height:44px;border-radius:22px;background:var(--tint);color:var(--m);display:grid;place-items:center}
+</style><header class="d-hero-hd"><div><h2>اليوم</h2><p>الأربعاء 9 ديسمبر</p></div><div class="d-hero-acts"><button aria-label="موعد جديد">＋</button><button aria-label="التنبيهات، 2 غير مقروءة" class="bell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><i>2</i></button><button aria-label="حسابي" class="av">ش</button></div></header><div class="d-hero-body">
+<div class="alert"><span>جلسة <span class="ltr">8:00</span> (ملف <span class="ltr">2025/412</span>) بلا قرار</span><button>سجّل القرار</button></div>
+<article class="hero"><div class="lbl"><span>الجلسة التالية</span><span>بعد 54 دقيقة</span></div><div class="t ltr">9:30</div><strong>شركة الخليج للتجهيزات ضد مؤسسة النور التجارية</strong><p>المحكمة الكلية · قصر العدل · قاعة 14 · تجاري كلي/7</p><p>كود الملف <span class="ltr">2026/118</span></p><div class="btns"><button class="pri">افتح القضية</button><button class="sec">الاتجاهات</button></div></article>
+<h3>باقي جلسات اليوم<span>4 جلسات في 3 جهات</span></h3>
+<div style="margin-top:-12px"><h3>المحكمة الكلية · قصر العدل<span>2</span></h3><div class="card"><a href="#" class="row"><b class="ltr">9:30</b><div><strong>ورثة عبدالله الرشيدي ضد شركة الدار العقارية</strong><p>قاعة 9 · مدني كلي/3 · ملف <span class="ltr">2026/87</span></p><em>تعارض مع جلسة 9:30 في قاعة 14</em></div></a><a href="#" class="row"><b class="ltr">10:30</b><div><strong>مريم الكندري ضد شركة المسار للمقاولات</strong><p>قاعة 21 · عمالي/5 · ملف <span class="ltr">2026/203</span></p></div></a></div><h3>محكمة الاستئناف · قصر العدل<span>1</span></h3><div class="card"><a href="#" class="row"><b class="ltr">11:00</b><div><strong>خالد العنزي ضد سالم الهاجري</strong><p>قاعة 5 · استئناف مدني/4 · ملف <span class="ltr">2024/951</span></p></div></a></div><h3>إدارة الخبراء · حولي<span>1</span></h3><div class="card"><a href="#" class="row"><b class="ltr">12:00</b><div><strong>شركة الخليج للتجهيزات ضد مؤسسة النور التجارية</strong><p>مكتب 2 · جلسة خبير · ملف <span class="ltr">2026/118</span></p></div></a></div></div>
+<h3>مواعيد اليوم<span>2</span></h3><div class="card"><div class="row"><b>1:30 م</b><div><strong>استشارة · دلال الشمري</strong><p>في المكتب · مؤكد</p></div><button class="call" aria-label="اتصال"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></button></div><div class="row"><b>5:00 م</b><div><strong>متابعة · يوسف البلوشي</strong><p>اتصال هاتفي · مؤكد</p></div><button class="call" aria-label="اتصال"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></button></div></div>
+</div><nav class="d-hero-tabs" aria-label="التبويبات"><a href="#" class="on" aria-current=page><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>اليوم</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg><span>القضايا</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 .2.1 2 .7-2 .7-.9 2.2-.7-2-2-.9 2-.7z"/></svg><span>المساعد</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>المهام</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>المحادثات</span><i>3</i></a></nav></section><section class="dir d-cal" data-id="cal" dir="rtl" lang="ar"><style>
+.d-cal{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;background:#f9f9f9;color:#1a1c1c;font-size:15px;line-height:1.7;display:flex;flex-direction:column;min-height:844px;--m:#610000;--m2:#8b0000;--mut:#5a5f66;--line:#e2e2e2;--tint:#fbeceb}
+.d-cal *{box-sizing:border-box;margin:0}
+.d-cal button,.d-cal a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+.d-cal button{border:0;background:none}
+.d-cal button:focus-visible,.d-cal a:focus-visible{outline:2px solid var(--m2);outline-offset:2px}
+.d-cal-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
+.d-cal-hd h2{font-size:28px;font-weight:700;line-height:1.3}
+.d-cal-hd p{color:var(--mut);font-size:14px}
+.d-cal-acts{display:flex;gap:4px;align-items:center}
+.d-cal-acts button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;position:relative;font-size:22px;color:#1a1c1c}
+.d-cal-acts .bell i{position:absolute;top:6px;inset-inline-end:6px;background:var(--m2);color:#fff;font:600 11px/16px system-ui;min-width:16px;border-radius:8px;text-align:center;font-style:normal}
+.d-cal-acts .av{background:#e8e8e8;font-size:16px;font-weight:600;width:36px;height:36px;margin-inline-start:4px}
+.d-cal-body{flex:1;padding:0 16px 16px}
+.d-cal-tabs{display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px 18px}
+.d-cal-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);min-height:48px;justify-content:center;position:relative}
+.d-cal-tabs a.on{color:var(--m);font-weight:600}
+.d-cal-tabs i{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);background:var(--m2);color:#fff;font:600 11px/16px system-ui;min-width:16px;border-radius:8px;text-align:center;font-style:normal}
+.d-cal .ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+
+.d-cal-hd h2{font-size:20px}
+.d-cal-week{display:flex;gap:4px;padding:4px 12px 10px;background:#f9f9f9}
+.d-cal-week button{flex:1;display:flex;flex-direction:column;align-items:center;min-height:68px;border-radius:14px;padding:6px 0;gap:0}
+.d-cal-week small{font-size:10px;color:var(--mut)}
+.d-cal-week b{font-size:18px;font-weight:600;line-height:1.5}
+.d-cal-week em{font-style:normal;font-size:11px;color:var(--mut);line-height:1.2}
+.d-cal-week .on{background:var(--m);color:#fff}
+.d-cal-week .on small,.d-cal-week .on em{color:#ffdad4}
+.d-cal .chips{display:flex;gap:8px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
+.d-cal .chips button{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:#fff;font-size:14px}
+.d-cal .chips .on{background:#1a1c1c;color:#fff;border-color:#1a1c1c}
+.d-cal-body{padding:12px 16px 16px}
+.d-cal .slot{display:flex;gap:10px;margin-bottom:10px}
+.d-cal .slot time{width:52px;flex:none;font-size:13px;color:var(--mut);padding-top:10px;text-align:start}
+.d-cal .col{flex:1;display:flex;gap:6px;min-width:0}
+.d-cal .ev{flex:1;min-width:0;display:block;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--m);border-radius:10px;padding:8px 10px}
+.d-cal .ev strong{display:block;font-size:14px;font-weight:600;line-height:1.6}
+.d-cal .ev p{font-size:12px;color:var(--mut);line-height:1.6}
+.d-cal .top{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:22px}
+.d-cal .kind{font-size:11px;font-weight:600;color:var(--m)}
+.d-cal .ev em{font-style:normal;font-size:11px;font-weight:600;color:var(--m2);background:var(--tint);border-radius:6px;padding:0 6px}
+.d-cal .ev.next{background:var(--tint);border-color:#f0c9c4;border-inline-start-color:var(--m)}
+.d-cal .ev em.nx{background:var(--m);color:#fff}
+.d-cal .ev.past{border-inline-start-color:#9aa0a6}
+.d-cal .ev.past .kind{color:var(--mut)}
+.d-cal .dec{margin-top:6px;min-height:44px;width:100%;border:1px solid var(--m)!important;color:var(--m);border-radius:10px;font-weight:600;font-size:14px}
+.d-cal .ev.appt{border-style:dashed;border-inline-start-style:solid;border-inline-start-color:#1a1c1c}
+.d-cal .ev.appt .kind{color:#1a1c1c}
+.d-cal .call{width:44px;height:44px;margin:-8px;display:grid;place-items:center;color:var(--m)}
+.d-cal .now{display:flex;align-items:center;gap:6px;margin:2px 0 10px;color:var(--m2);font-size:12px;font-weight:600}
+.d-cal .now span{width:52px}
+.d-cal .now hr{flex:1;border:0;border-top:2px solid var(--m2)}
+</style><header class="d-cal-hd"><div><h2>ديسمبر 2026</h2><p>الأربعاء 9 · 6 جلسات وموعدان</p></div><div class="d-cal-acts"><button aria-label="موعد جديد">＋</button><button aria-label="التنبيهات، 2 غير مقروءة" class="bell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><i>2</i></button><button aria-label="حسابي" class="av">ش</button></div></header><div class="d-cal-week" role="group" aria-label="أيام الأسبوع"><button class="" aria-label="السبت 5 ديسمبر، 0 جلسات"><small>السبت</small><b>5</b><em>·</em></button><button class="" aria-label="الأحد 6 ديسمبر، 3 جلسات"><small>الأحد</small><b>6</b><em>3</em></button><button class="" aria-label="الاثنين 7 ديسمبر، 5 جلسات"><small>الاثنين</small><b>7</b><em>5</em></button><button class="" aria-label="الثلاثاء 8 ديسمبر، 2 جلسات"><small>الثلاثاء</small><b>8</b><em>2</em></button><button class="on" aria-label="الأربعاء 9 ديسمبر، 6 جلسات"><small>الأربعاء</small><b>9</b><em>6</em></button><button class="" aria-label="الخميس 10 ديسمبر، 4 جلسات"><small>الخميس</small><b>10</b><em>4</em></button><button class="" aria-label="الجمعة 11 ديسمبر، 0 جلسات"><small>الجمعة</small><b>11</b><em>·</em></button></div>
+<div class="chips" role="group" aria-label="نوع العناصر"><button class="on" aria-pressed="true">الكل</button><button aria-pressed="false">جلسات 6</button><button aria-pressed="false">مواعيد 2</button></div>
+<div class="d-cal-body"><div class="slot"><time class="ltr">8:00</time><div class="col"><a href="#" class="ev past"><div class="top"><span class="kind">جلسة</span></div><strong>نورة العتيبي ضد فهد المطيري</strong><p>محكمة الأسرة · حولي · قاعة 3</p><p>أحوال شخصية/2 · ملف <span class="ltr">2025/412</span></p><button class="dec">سجّل القرار</button></a></div></div><div class="now"><span class="ltr">8:36</span><hr></div><div class="slot"><time class="ltr">9:30</time><div class="col two"><a href="#" class="ev next"><div class="top"><span class="kind">جلسة</span><em class="nx">التالية · بعد 54 د</em></div><strong>شركة الخليج للتجهيزات ضد مؤسسة النور التجارية</strong><p>المحكمة الكلية · قصر العدل · قاعة 14</p><p>تجاري كلي/7 · ملف <span class="ltr">2026/118</span></p></a><a href="#" class="ev clash"><div class="top"><span class="kind">جلسة</span><em>تعارض</em></div><strong>ورثة عبدالله الرشيدي ضد شركة الدار العقارية</strong><p>المحكمة الكلية · قصر العدل · قاعة 9</p><p>مدني كلي/3 · ملف <span class="ltr">2026/87</span></p></a></div></div><div class="slot"><time class="ltr">10:30</time><div class="col"><a href="#" class="ev "><div class="top"><span class="kind">جلسة</span></div><strong>مريم الكندري ضد شركة المسار للمقاولات</strong><p>المحكمة الكلية · قصر العدل · قاعة 21</p><p>عمالي/5 · ملف <span class="ltr">2026/203</span></p></a></div></div><div class="slot"><time class="ltr">11:00</time><div class="col"><a href="#" class="ev "><div class="top"><span class="kind">جلسة</span></div><strong>خالد العنزي ضد سالم الهاجري</strong><p>محكمة الاستئناف · قصر العدل · قاعة 5</p><p>استئناف مدني/4 · ملف <span class="ltr">2024/951</span></p></a></div></div><div class="slot"><time class="ltr">12:00</time><div class="col"><a href="#" class="ev "><div class="top"><span class="kind">جلسة</span></div><strong>شركة الخليج للتجهيزات ضد مؤسسة النور التجارية</strong><p>إدارة الخبراء · حولي · مكتب 2</p><p>جلسة خبير · ملف <span class="ltr">2026/118</span></p></a></div></div><div class="slot"><time>1:30 م</time><div class="col"><div class="ev appt"><div class="top"><span class="kind">موعد</span><button class="call" aria-label="اتصال"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></button></div><strong>استشارة · دلال الشمري</strong><p>في المكتب · مؤكد</p></div></div></div><div class="slot"><time>5:00 م</time><div class="col"><div class="ev appt"><div class="top"><span class="kind">موعد</span><button class="call" aria-label="اتصال"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></button></div><strong>متابعة · يوسف البلوشي</strong><p>اتصال هاتفي · مؤكد</p></div></div></div></div><nav class="d-cal-tabs" aria-label="التبويبات"><a href="#" class="on" aria-current=page><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>اليوم</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg><span>القضايا</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 .2.1 2 .7-2 .7-.9 2.2-.7-2-2-.9 2-.7z"/></svg><span>المساعد</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>المهام</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>المحادثات</span><i>3</i></a></nav></section><section class="dir d-roll" data-id="roll" dir="rtl" lang="ar"><style>
+.d-roll{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;background:#f9f9f9;color:#1a1c1c;font-size:15px;line-height:1.7;display:flex;flex-direction:column;min-height:844px;--m:#610000;--m2:#8b0000;--mut:#5a5f66;--line:#e2e2e2;--tint:#fbeceb}
+.d-roll *{box-sizing:border-box;margin:0}
+.d-roll button,.d-roll a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+.d-roll button{border:0;background:none}
+.d-roll button:focus-visible,.d-roll a:focus-visible{outline:2px solid var(--m2);outline-offset:2px}
+.d-roll-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
+.d-roll-hd h2{font-size:28px;font-weight:700;line-height:1.3}
+.d-roll-hd p{color:var(--mut);font-size:14px}
+.d-roll-acts{display:flex;gap:4px;align-items:center}
+.d-roll-acts button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;position:relative;font-size:22px;color:#1a1c1c}
+.d-roll-acts .bell i{position:absolute;top:6px;inset-inline-end:6px;background:var(--m2);color:#fff;font:600 11px/16px system-ui;min-width:16px;border-radius:8px;text-align:center;font-style:normal}
+.d-roll-acts .av{background:#e8e8e8;font-size:16px;font-weight:600;width:36px;height:36px;margin-inline-start:4px}
+.d-roll-body{flex:1;padding:0 16px 16px}
+.d-roll-tabs{display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px 18px}
+.d-roll-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);min-height:48px;justify-content:center;position:relative}
+.d-roll-tabs a.on{color:var(--m);font-weight:600}
+.d-roll-tabs i{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);background:var(--m2);color:#fff;font:600 11px/16px system-ui;min-width:16px;border-radius:8px;text-align:center;font-style:normal}
+.d-roll .ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+
+.d-roll{background:#fff}
+.d-roll-hd{padding-bottom:4px}
+.d-roll-hd h2{font-size:20px}
+.d-roll .seg{display:flex;margin:6px 16px 0;background:#eeeeee;border-radius:10px;padding:2px}
+.d-roll .seg button{flex:1;min-height:36px;border-radius:8px;font-size:14px}
+.d-roll .seg .on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(20,25,35,.12)}
+.d-roll .sum{padding:10px 16px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}
+.d-roll .sum b{color:var(--m2);font-weight:600}
+.d-roll-body{padding:0}
+.d-roll h3{display:flex;justify-content:space-between;background:#f3f3f3;padding:4px 16px;font-size:12px;font-weight:600;color:var(--mut);border-bottom:1px solid var(--line)}
+.d-roll .r{display:flex;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);min-height:56px;border-inline-start:4px solid transparent}
+.d-roll .r>b{width:50px;flex:none;font-size:15px;font-weight:600}
+.d-roll .r>div:nth-child(2){flex:1;min-width:0}
+.d-roll .r strong{display:block;font-size:14px;font-weight:600;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-roll .r p{font-size:12px;color:var(--mut);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-roll .r.next{border-inline-start-color:var(--m);background:var(--tint)}
+.d-roll .r.past>b,.d-roll .r.past strong{color:var(--mut)}
+.d-roll .end{flex:none;display:flex;align-items:center}
+.d-roll em{font-style:normal;font-size:11px;font-weight:600;color:var(--m2);border:1px solid #e3b5b0;border-radius:6px;padding:0 6px}
+.d-roll em.nx{background:var(--m);color:#fff;border-color:var(--m)}
+.d-roll .dec{min-height:44px;padding:0 10px;color:var(--m);font-weight:600;font-size:13px;border:1px solid var(--m)!important;border-radius:8px}
+.d-roll .call{width:44px;height:44px;display:grid;place-items:center;color:var(--m)}
+</style><header class="d-roll-hd"><div><h2>جلسات اليوم</h2><p>الأربعاء 9 ديسمبر</p></div><div class="d-roll-acts"><button aria-label="موعد جديد">＋</button><button aria-label="التنبيهات، 2 غير مقروءة" class="bell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><i>2</i></button><button aria-label="حسابي" class="av">ش</button></div></header>
+<div class="seg" role="group" aria-label="الفترة"><button class="on" aria-pressed="true">اليوم</button><button aria-pressed="false">غداً</button><button aria-pressed="false">الأسبوع</button><button aria-pressed="false">الشهر</button></div>
+<p class="sum">6 جلسات في 4 جهات · موعدان · <b>تعارض واحد</b> · <b>جلسة بلا قرار</b></p>
+<div class="d-roll-body"><h3><span>محكمة الأسرة · حولي</span><span>1</span></h3><a href="#" class="r past"><b class="ltr">8:00</b><div><strong>نورة العتيبي ضد فهد المطيري</strong><p><span class="ltr">2025/412</span> · قاعة 3 · أحوال شخصية/2</p></div><div class="end"><button class="dec">سجّل القرار</button></div></a><h3><span>المحكمة الكلية · قصر العدل</span><span>3</span></h3><a href="#" class="r next"><b class="ltr">9:30</b><div><strong>شركة الخليج للتجهيزات ضد مؤسسة النور التجارية</strong><p><span class="ltr">2026/118</span> · قاعة 14 · تجاري كلي/7</p></div><div class="end"><em class="nx">التالية</em></div></a><a href="#" class="r clash"><b class="ltr">9:30</b><div><strong>ورثة عبدالله الرشيدي ضد شركة الدار العقارية</strong><p><span class="ltr">2026/87</span> · قاعة 9 · مدني كلي/3</p></div><div class="end"><em>تعارض</em></div></a><a href="#" class="r "><b class="ltr">10:30</b><div><strong>مريم الكندري ضد شركة المسار للمقاولات</strong><p><span class="ltr">2026/203</span> · قاعة 21 · عمالي/5</p></div><div class="end"></div></a><h3><span>محكمة الاستئناف · قصر العدل</span><span>1</span></h3><a href="#" class="r "><b class="ltr">11:00</b><div><strong>خالد العنزي ضد سالم الهاجري</strong><p><span class="ltr">2024/951</span> · قاعة 5 · استئناف مدني/4</p></div><div class="end"></div></a><h3><span>إدارة الخبراء · حولي</span><span>1</span></h3><a href="#" class="r "><b class="ltr">12:00</b><div><strong>شركة الخليج للتجهيزات ضد مؤسسة النور التجارية</strong><p><span class="ltr">2026/118</span> · مكتب 2 · جلسة خبير</p></div><div class="end"></div></a><h3><span>مواعيد</span><span>2</span></h3><div class="r"><b>1:30 م</b><div><strong>استشارة · دلال الشمري</strong><p>في المكتب · مؤكد</p></div><div class="end"><button class="call" aria-label="اتصال"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></button></div></div><div class="r"><b>5:00 م</b><div><strong>متابعة · يوسف البلوشي</strong><p>اتصال هاتفي · مؤكد</p></div><div class="end"><button class="call" aria-label="اتصال"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></button></div></div></div><nav class="d-roll-tabs" aria-label="التبويبات"><a href="#" class="on" aria-current=page><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>اليوم</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg><span>القضايا</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 .2.1 2 .7-2 .7-.9 2.2-.7-2-2-.9 2-.7z"/></svg><span>المساعد</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>المهام</span></a><a href="#" class="" ><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>المحادثات</span><i>3</i></a></nav></section>
+    </div>
+  </div>
+  <div class="decision" id="decision"></div>
+</div>
+
+<script>
+// The token on the next line is the only data token in this file — replace it whole with the JSON.
+const META = {"project": "تطبيق الجوهرة — شاشة «اليوم» للمحامية", "mode": "structure", "decisionRow": "تبي جواب «وين أروح الحين؟» بنظرة ← الأول · تبي تشوف يومك على الساعة وتتنقل بين الأيام ← الثاني · تبي كل الجلسات في شاشة وحدة مثل الرول ← الثالث", "directions": [{"id": "hero", "name": "الجلسة التالية أولاً", "thesis": "الشاشة تجاوب سؤالاً واحداً قبل أي شي: وين أروح الحين؟ — بطاقة عنابية واحدة بوقت كبير، والباقي تحتها مجمّع حسب المحكمة. المؤشرات: التعبير 5 · الحركة 3 · الكثافة 4 · هوية موحّدة.", "axis": "الهيكل — بطاقة بطل ثم قائمة (كثافة منخفضة)", "gains": "أوضح شاشة في ممر المحكمة وبيد واحدة؛ «سجّل القرار» و«افتح القضية» بلمسة", "costs": "تحتاج تمرير لتشوف كل اليوم؛ البطاقة تاخذ ثلث الشاشة حتى لو الجلسة التالية بعد ساعات", "whenRight": "المحامية عندها 3–6 جلسات باليوم وتفتح التطبيق بين جلسة وجلسة", "fromReference": "المبدأ ١ و٢ (Lawyerly)"}, {"id": "cal", "name": "اليوم على الساعة", "thesis": "اليوم خط زمني: شريط الأسبوع فوق، وتحته الجلسات والمواعيد بترتيب الساعة وخط «الآن» بينها — التعارض يبان لأن الجلستين جنب بعض. المؤشرات: التعبير 4 · الحركة 3 · الكثافة 5 · هوية موحّدة.", "axis": "الهيكل — تقويم يقود (كثافة متوسطة)", "gains": "الجلسات والمواعيد في مكان واحد؛ التنقل بين الأيام بلمسة؛ التعارض مرئي بالشكل", "costs": "لا جواب فوري عن الجلسة التالية (تقراها من الخط)؛ البطاقتان المتجاورتان ضيقتان على شاشة 360", "whenRight": "اليوم مخلوط (جلسات + مواعيد مكتب) والموظف يخطط أسبوعه من الجوال", "fromReference": "المبدأ ٣ (MBH · المحامي المحترف · CARET)"}, {"id": "roll", "name": "رول الجلسات", "thesis": "الشاشة هي رول المحكمة: صفوف مضغوطة مجمّعة حسب الجهة، كل جلسات اليوم بلا تمرير، والعنابي علامة فقط على التالية. المؤشرات: التعبير 3 · الحركة 2 · الكثافة 7 · هوية موحّدة.", "axis": "الهيكل — قائمة كثيفة (كثافة عالية)", "gains": "كل اليوم في شاشة واحدة؛ أسرع مسح بالعين لمن عنده 8+ جلسات؛ مألوف لمن يقرأ الرول الورقي", "costs": "أسماء الأطراف تُقصّ؛ أقل هدوءاً من مراجعك المختارة؛ الجلسة التالية أقل بروزاً", "whenRight": "المحامية عندها جلسات كثيرة يومياً وتبي تمسحها بسرعة", "fromReference": "تجميع حسب المحكمة (المبدأ ٢) بكثافة النظام على الويب"}]} || { project: 'قالب فارغ', mode: 'identity', decisionRow: '', directions: [] };
+
+const dirs = META.directions || [];
+const stage = document.getElementById('stage');
+const sections = new Map([...stage.querySelectorAll('section.dir')].map((s) => [s.dataset.id, s]));
+
+document.getElementById('title').textContent = 'مقارنة الاتجاهات — ' + (META.project || '');
+document.getElementById('sub').textContent =
+  (META.mode === 'structure' ? 'وضع الهيكل: الهوية ثابتة، الهيكل يتغيّر' : 'وضع الهوية: الخط واللون والمزاج تتغيّر، المحتوى ثابت')
+  + ' · بدّل بالأرقام أو الأسهم';
+document.getElementById('decision').textContent = META.decisionRow ? 'صفّ القرار: ' + META.decisionRow : '';
+
+const summary = document.getElementById('summary');
+const picker = document.getElementById('picker');
+dirs.forEach((d, i) => {
+  const tr = document.createElement('tr');
+  tr.dataset.id = d.id;
+  const cells = [d.axis, d.gains, d.costs, d.whenRight];
+  const first = document.createElement('td');
+  const link = document.createElement('button');
+  link.className = 'link'; link.type = 'button'; link.textContent = `${i + 1}. ${d.name}`;
+  link.addEventListener('click', () => show(d.id));
+  first.append(link); tr.append(first);
+  for (const c of cells) { const td = document.createElement('td'); td.textContent = c || '—'; tr.append(td); }
+  summary.append(tr);
+
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.id = d.id; b.textContent = `${i + 1} · ${d.name}`;
+  b.addEventListener('click', () => show(d.id));
+  picker.append(b);
+});
+
+const missing = dirs.filter((d) => !sections.has(d.id)).map((d) => d.name);
+if (!dirs.length || missing.length) {
+  const p = document.createElement('div');
+  p.className = 'empty';
+  p.textContent = !dirs.length ? 'ما فيه اتجاهات — عبّي البيانات والأقسام' : 'أقسام ناقصة: ' + missing.join('، ');
+  stage.prepend(p);
+}
+
+let current = null;
+function show(id) {
+  if (!dirs.some((d) => d.id === id)) return;
+  current = id;
+  for (const [sid, s] of sections) s.hidden = sid !== id;
+  for (const b of picker.children) b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false');
+  for (const tr of summary.children) tr.classList.toggle('current', tr.dataset.id === id);
+  const d = dirs.find((x) => x.id === id);
+  const th = document.getElementById('thesis');
+  th.replaceChildren();
+  const b = document.createElement('b'); b.textContent = d.name;
+  th.append(b, document.createTextNode(d.thesis || ''));
+  if (d.fromReference) th.append(document.createTextNode(' · من المرجع: ' + d.fromReference));
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+}
+
+for (const b of document.querySelectorAll('.widths button')) {
+  b.addEventListener('click', () => {
+    stage.classList.toggle('mobile', b.dataset.w === 'mobile');
+    for (const o of document.querySelectorAll('.widths button')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+  const i = dirs.findIndex((d) => d.id === current);
+  if (/^[1-9]$/.test(e.key) && dirs[+e.key - 1]) show(dirs[+e.key - 1].id);
+  // RTL page: ArrowLeft moves forward, ArrowRight moves back
+  else if (e.key === 'ArrowLeft' && i < dirs.length - 1) show(dirs[i + 1].id);
+  else if (e.key === 'ArrowRight' && i > 0) show(dirs[i - 1].id);
+});
+
+const fromHash = decodeURIComponent(location.hash.slice(1));
+if (dirs.length) show(dirs.some((d) => d.id === fromHash) ? fromHash : dirs[0].id);
+</script>
+</body>
+</html>
