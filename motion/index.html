@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيق الجوهرة — اللحظة المميزة: ثلاثة مقترحات</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--m:#004170;--m2:#E30613;--mut:#5F5E5E;--line:#C5D5E4;--tint:#EAF1F8;--ink:#1a1c1c;--past:#9aa0a6;
+  --spring:cubic-bezier(.2,.9,.25,1);--enter:cubic-bezier(0,0,.2,1);--exit:cubic-bezier(.4,0,1,1);--std:cubic-bezier(.4,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:#eef1f4;color:var(--ink);font-size:15px;line-height:1.7;padding:16px 12px 60px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:420px;margin:0 auto}
+h1{font-size:20px;line-height:1.5}
+.lead{color:var(--mut);font-size:14px;margin:4px 0 20px}
+.demo{margin-bottom:40px}
+.demo h2{font-size:17px;display:flex;gap:8px;align-items:center}
+.demo h2 b{background:var(--m);color:#fff;border-radius:8px;width:28px;height:28px;display:grid;place-items:center;font-size:14px;flex:none}
+.demo .what{font-size:14px;color:#33383d;margin:6px 0 4px}
+.demo .how{font-size:13px;color:var(--m);font-weight:600;margin-bottom:10px}
+.ctl{display:flex;gap:8px;align-items:center;margin:10px 0 0;flex-wrap:wrap}
+.ctl button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--m);color:#fff;font-weight:600;font-size:14px}
+.ctl button.sec{background:#fff;color:var(--m);border:1px solid var(--m)}
+.ctl .hap{font-size:13px;color:var(--mut);opacity:0;transition:opacity .15s}
+.ctl .hap.on{opacity:1}
+.meta{font-size:13px;color:var(--mut);margin-top:8px}
+.meta b{color:var(--ink);font-weight:600}
+/* phone */
+.phone{position:relative;width:100%;max-width:372px;margin:0 auto;height:640px;background:#f9f9f9;border:6px solid #1a1c1c;border-radius:34px;overflow:hidden;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;flex:none}
+.hd h3{font-size:20px;font-weight:700;line-height:1.3}
+.hd p{color:var(--mut);font-size:13px}
+.hd .av{width:36px;height:36px;border-radius:18px;background:#e8e8e8;display:grid;place-items:center;font-weight:600}
+.week{position:relative;display:flex;gap:0;padding:4px 10px 8px;flex:none}
+.week .pill{position:absolute;top:4px;bottom:8px;width:calc((100% - 20px)/7);inset-inline-start:10px;background:var(--m);border-radius:14px;transition:transform .32s var(--spring)}
+.week button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;min-height:62px;padding:5px 0;transition:color .12s}
+.week small{font-size:10px;color:var(--mut);transition:color .12s}
+.week b{font-size:17px;font-weight:600;line-height:1.5}
+.week em{font-style:normal;font-size:11px;color:var(--mut);line-height:1.2;transition:color .12s}
+.week button.on{color:#fff}.week button.on small,.week button.on em{color:#D6E4F0}
+.view{position:relative;flex:1;overflow:hidden;border-top:1px solid var(--line)}
+.list{position:absolute;inset:0;overflow-y:auto;padding:12px 14px 20px;scrollbar-width:none}
+.list::-webkit-scrollbar{display:none}
+.slot{display:flex;gap:8px;margin-bottom:10px}
+.slot time{width:62px;flex:none;font-size:14px;font-weight:600;padding-top:9px;direction:ltr;unicode-bidi:isolate;text-align:end;font-variant-numeric:tabular-nums}
+.ev{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--m);border-radius:10px;padding:8px 10px;transition:border-color .26s var(--std),transform .12s}
+.ev .top{display:flex;justify-content:space-between;align-items:center;min-height:22px}
+.ev .kind{font-size:11px;font-weight:600;color:var(--m);transition:color .26s}
+.ev strong{display:block;font-size:14px;font-weight:600;line-height:1.6}
+.ev p{font-size:12px;color:var(--mut);line-height:1.6}
+.ev.next{background:var(--tint)}
+.ev em.nx{font-style:normal;font-size:11px;font-weight:600;background:var(--m);color:#fff;border-radius:6px;padding:0 6px}
+.ev.past{border-inline-start-color:var(--past)}.ev.past .kind{color:var(--mut)}
+.ev.appt{border-style:dashed;border-inline-start-style:solid;border-inline-start-color:var(--ink)}.ev.appt .kind{color:var(--ink)}
+.dec{margin-top:6px;min-height:44px;width:100%;border:1px solid var(--m);color:var(--m);border-radius:10px;font-weight:600;font-size:14px;transition:transform .12s,opacity .16s var(--exit),min-height .26s var(--std),margin .26s var(--std)}
+.dec:active,.ev.press{transform:scale(.97)}
+.dec.gone{opacity:0;min-height:0;height:0;margin:0;border-width:0;overflow:hidden;pointer-events:none}
+.res{overflow:hidden;max-height:0;opacity:0;transform:translateY(4px);transition:max-height .26s var(--std),opacity .26s var(--enter) .08s,transform .26s var(--enter) .08s}
+.res.on{max-height:80px;opacity:1;transform:none}
+.res .d{font-size:13px;margin-top:4px}.res .d b{font-weight:600}
+.res .nxt{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--m);background:var(--tint);border-radius:999px;padding:2px 10px;opacity:0;transform:translateY(4px);transition:opacity .22s var(--enter) .3s,transform .22s var(--enter) .3s}
+.res.on .nxt{opacity:1;transform:none}
+.now{display:flex;align-items:center;gap:6px;margin:2px 0 10px;color:var(--m2);font-size:12px;font-weight:600}
+.now span{width:64px;text-align:end;direction:ltr;unicode-bidi:isolate}
+.now hr{flex:1;border:0;border-top:2px solid var(--m2)}
+.empty{padding:60px 16px;text-align:center;color:var(--mut);font-size:14px}
+.tabs{display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px 12px;flex:none}
+.tabs span{flex:1;text-align:center;font-size:11px;color:var(--mut);padding:8px 0}
+.tabs span.on{color:var(--m);font-weight:600}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(10,20,30,.4);opacity:0;pointer-events:none;transition:opacity .22s var(--enter);z-index:5}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;inset-inline:0;bottom:0;background:#fff;border-radius:14px 14px 0 0;padding:10px 16px 20px;transform:translateY(105%);transition:transform .36s var(--spring);z-index:6}
+.sheet.on{transform:none}
+.sheet.out{transition:transform .2s var(--exit)}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:#c9ced3;margin:0 auto 10px}
+.sheet h4{font-size:16px;font-weight:600}
+.sheet .sub{font-size:12px;color:var(--mut);margin-bottom:10px}
+.sheet label{display:block;font-size:13px;font-weight:500;margin:10px 0 4px}
+.sheet .fld{min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.sheet .save{margin-top:16px;width:100%;min-height:48px;border-radius:10px;background:var(--m);color:#fff;font-weight:600;transition:transform .12s}
+.sheet .save:active{transform:scale(.97)}
+/* pager (B) */
+.pager{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
+.page{position:absolute;inset:0;will-change:transform}
+.page .list{overflow:hidden}
+.finger{position:absolute;width:44px;height:44px;border-radius:22px;background:rgba(0,65,112,.22);border:2px solid rgba(0,65,112,.5);top:55%;left:18%;opacity:0;pointer-events:none;z-index:4}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>اللحظة المميزة: ثلاثة مقترحات</h1>
+<p class="lead">نفس شاشة «اليوم» بألوان النظام. جرّب كل وحدة بإصبعك، واختر وحدة فقط تكون هي اللحظة اللي تميّز التطبيق. البيانات أمثلة وهمية.</p>
+
+<section class="demo" id="A">
+  <h2><b>1</b> القرار يستقر</h2>
+  <p class="what">بعد ما تحفظ «القرار» من المحكمة، بطاقة الجلسة تتغير قدامك: حافتها تصير رمادية، ويظهر عليها القرار وتاريخ الجلسة القادمة.</p>
+  <p class="how">جرّب: اضغط «سجّل القرار» على جلسة 9:00، ثم «حفظ».</p>
+  <div class="phone" id="phA"></div>
+  <div class="ctl"><button data-act="playA">شغّلها تلقائياً</button><button class="sec" data-act="resetA">أعد من البداية</button><span class="hap" id="hapA">📳 اهتزاز نجاح</span></div>
+  <p class="meta"><b>تتكرر:</b> 3–6 مرات باليوم · <b>الصعوبة:</b> خفيفة · <b>الخطر:</b> قليل</p>
+</section>
+
+<section class="demo" id="B">
+  <h2><b>2</b> اليوم ينزلق مع الإصبع</h2>
+  <p class="what">تسحب يمين ويسار للتنقل بين الأيام، والحبة الكحلية في شريط الأسبوع تمشي مع إصبعك.</p>
+  <p class="how">جرّب: اسحب القائمة يمين (للغد) أو يسار (لأمس)، أو اضغط أي يوم فوق.</p>
+  <div class="phone" id="phB"></div>
+  <div class="ctl"><button data-act="playB">شغّلها تلقائياً</button><span class="hap" id="hapB">📳 نقرة اختيار</span></div>
+  <p class="meta"><b>تتكرر:</b> كل يوم · <b>الصعوبة:</b> متوسطة · <b>الخطر:</b> تتعارض مع سحب الرجوع في iPhone لو ما انضبطت</p>
+</section>
+
+<section class="demo" id="C">
+  <h2><b>3</b> خط «الآن» يجيبك</h2>
+  <p class="what">لما تفتح «اليوم» أول مرة بالصبح، أو تضغط تبويب «اليوم» مرة ثانية، القائمة تنزلق بهدوء وتوقف على الخط الأحمر والجلسة التالية تحته.</p>
+  <p class="how">جرّب: اضغط «افتح اليوم». تقدر بعدها تطلع فوق بإصبعك وتضغط تبويب «اليوم» تحت.</p>
+  <div class="phone" id="phC"></div>
+  <div class="ctl"><button data-act="playC">افتح اليوم</button></div>
+  <p class="meta"><b>تتكرر:</b> مرة بالصبح ومع الضغطة الثانية فقط · <b>الصعوبة:</b> خفيفة · <b>الخطر:</b> تزعج لو تكررت مع كل فتح</p>
+</section>
+
+<p class="lead">ملاحظة: هذي محاكاة على المتصفح؛ الإحساس النهائي على التطبيق الفعلي يكون أنعم، والاهتزاز حقيقي.</p>
+</div>
+
+<script>
+const DAYS=[['الأحد',6,3],['الاثنين',7,5],['الثلاثاء',8,2],['الأربعاء',9,5],['الخميس',10,4],['الجمعة',11,0],['السبت',12,0]];
+const EV={
+ 3:[
+  {t:'9:00 ص',k:'جلسة · تجاري كلي',n:'شركة المدار للتجارة ضد مؤسسة الساحل',p:'قصر العدل · قاعة 12',past:1,dec:1},
+  {t:'10:30 ص',k:'جلسة · مدني',n:'ورثة سالم ضد شركة البناء المتحد',p:'محكمة الرقعي · قاعة 4',past:1,done:'حجز للحكم'},
+  {now:'11:36 ص'},
+  {t:'12:30 م',k:'جلسة · تجاري',n:'مجموعة النخيل ضد بنك الواحة',p:'قصر العدل · قاعة 7',next:'التالية · بعد 54 د'},
+  {t:'1:30 م',k:'موعد · مكتب',n:'استشارة: عميل جديد',p:'مكتب الجوهرة',appt:1},
+  {t:'4:00 م',k:'جلسة · خبراء',n:'شركة المدار للتجارة ضد مؤسسة الساحل',p:'إدارة الخبراء · الدور 3'}],
+ 2:[{t:'9:30 ص',k:'جلسة · عمالي',n:'عامل ضد شركة الصيانة الحديثة',p:'محكمة حولي · قاعة 2',past:1,done:'تأجيل للإعلان'},
+    {t:'11:00 ص',k:'موعد · مكتب',n:'توقيع عقد أتعاب',p:'مكتب الجوهرة',appt:1}],
+ 4:[{t:'8:30 ص',k:'جلسة · تجاري',n:'مؤسسة الدانة ضد شركة النقل السريع',p:'قصر العدل · قاعة 3'},
+    {t:'10:00 ص',k:'جلسة · مدني',n:'ورثة سالم ضد شركة البناء المتحد',p:'محكمة الرقعي · قاعة 4'},
+    {t:'12:00 م',k:'جلسة · استئناف',n:'مجموعة النخيل ضد بنك الواحة',p:'قصر العدل · قاعة 21'},
+    {t:'2:00 م',k:'موعد · مكتب',n:'مراجعة مذكرة مع العميل',p:'مكتب الجوهرة',appt:1}],
+ 1:[{t:'9:00 ص',k:'جلسة · تجاري',n:'شركة الأفق ضد مؤسسة الريان',p:'قصر العدل · قاعة 9',past:1,done:'حكم تمهيدي'}],
+ 0:[{t:'10:00 ص',k:'جلسة · مدني',n:'مالك عقار ضد مستأجر',p:'محكمة الفروانية · قاعة 1',past:1,done:'شطب'}]
+};
+const EXTRA=[{t:'8:00 ص',k:'جلسة · مستعجل',n:'شركة الأفق ضد مؤسسة الريان',p:'قصر العدل · قاعة 2',past:1,done:'تأجيل للمستندات'},
+             {t:'8:30 ص',k:'جلسة · عمالي',n:'عامل ضد شركة الصيانة الحديثة',p:'محكمة حولي · قاعة 2',past:1,done:'حجز للحكم'}];
+const evHTML=e=>e.now?`<div class="now"><span>${e.now}</span><hr><b>الآن</b></div>`:
+ `<div class="slot"><time>${e.t}</time><div class="ev${e.past?' past':''}${e.next?' next':''}${e.appt?' appt':''}">
+  <div class="top"><span class="kind">${e.k}</span>${e.next?`<em class="nx">${e.next}</em>`:''}</div>
+  <strong>${e.n}</strong><p>${e.p}</p>
+  ${e.done?`<div class="res on"><p class="d">القرار: <b>${e.done}</b></p></div>`:''}
+  ${e.dec?`<button class="dec">سجّل القرار</button><div class="res"><p class="d">القرار: <b>تأجيل للإعلان</b></p><span class="nxt">الجلسة القادمة · 14 يناير 2027</span></div>`:''}
+ </div></div>`;
+const listHTML=(d,extra)=>{const a=(extra?EXTRA:[]).concat(EV[d]||[]);return a.length?a.map(evHTML).join(''):'<div class="empty">لا جلسات ولا مواعيد في هذا اليوم</div>'};
+const weekHTML=on=>`<div class="week"><i class="pill"></i>${DAYS.map((d,i)=>`<button data-i="${i}" class="${i===on?'on':''}"><small>${d[0]}</small><b>${d[1]}</b><em>${d[2]||'·'}</em></button>`).join('')}</div>`;
+const shell=(inner)=>`<header class="hd"><div><h3>ديسمبر 2026</h3><p class="dl">الأربعاء 9 · 4 جلسات وموعد</p></div><span class="av">ش</span></header>${weekHTML(3)}<div class="view">${inner}</div><nav class="tabs"><span class="on" data-tab>اليوم</span><span>القضايا</span><span>المساعد</span><span>المهام</span><span>المحادثات</span></nav>`;
+const $=(s,r=document)=>r.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pillTo=(ph,idx)=>{const w=$('.week',ph),p=$('.pill',w);const cell=(w.clientWidth-20)/7;p.style.transform=`translateX(${-idx*cell}px)`};
+const hap=id=>{const h=$('#'+id);h.classList.add('on');if(navigator.vibrate)navigator.vibrate(20);setTimeout(()=>h.classList.remove('on'),1400)};
+
+/* A */
+const phA=$('#phA');
+function buildA(){phA.innerHTML=shell(`<div class="list">${listHTML(3)}</div><div class="scrim"></div>
+ <div class="sheet"><div class="grab"></div><h4>تسجيل القرار</h4><p class="sub">شركة المدار للتجارة ضد مؤسسة الساحل · 9:00 ص</p>
+ <label>القرار</label><div class="fld"><span>تأجيل للإعلان</span><span>⌄</span></div>
+ <label>تاريخ الجلسة القادمة</label><div class="fld"><span>14 يناير 2027</span><span>📅</span></div>
+ <button class="save">حفظ</button></div>`);pillTo(phA,3);
+ $('.dec',phA).onclick=openA;$('.save',phA).onclick=saveA;$('.scrim',phA).onclick=()=>closeSheet()}
+function openA(){$('.sheet',phA).classList.remove('out');$('.sheet',phA).classList.add('on');$('.scrim',phA).classList.add('on')}
+function closeSheet(){const s=$('.sheet',phA);s.classList.add('out');s.classList.remove('on');$('.scrim',phA).classList.remove('on')}
+async function saveA(){closeSheet();await wait(180);const ev=$('.dec',phA).closest('.ev');
+ $('.dec',phA).classList.add('gone');ev.classList.add('past');ev.querySelector('.res').classList.add('on');hap('hapA')}
+async function playA(){buildA();await wait(500);const d=$('.dec',phA);d.style.transform='scale(.97)';await wait(140);d.style.transform='';openA();await wait(1300);
+ const s=$('.save',phA);s.style.transform='scale(.97)';await wait(140);s.style.transform='';saveA()}
+
+/* B */
+const phB=$('#phB');let cur=3,W=0,drag=null;
+function buildB(){phB.innerHTML=shell(`<div class="pager">${DAYS.map((d,i)=>`<div class="page" data-p="${i}"><div class="list">${listHTML(i)}</div></div>`).join('')}<i class="finger"></i></div>`);
+ W=$('.view',phB).clientWidth;layoutB(cur,false);
+ phB.querySelectorAll('.week button').forEach(b=>b.onclick=()=>{goB(+b.dataset.i);hap('hapB')});
+ const pg=$('.pager',phB);
+ pg.onpointerdown=e=>{drag={x:e.clientX,dx:0};pg.setPointerCapture(e.pointerId)};
+ pg.onpointermove=e=>{if(!drag)return;drag.dx=e.clientX-drag.x;let f=cur+drag.dx/W;f=Math.max(-.15,Math.min(6.15,f));layoutB(f,false)};
+ pg.onpointerup=pg.onpointercancel=()=>{if(!drag)return;const f=cur+drag.dx/W;const t=Math.abs(drag.dx)>W*.22?(drag.dx>0?Math.ceil(f):Math.floor(f)):cur;drag=null;const n=Math.max(0,Math.min(6,t));if(n!==cur)hap('hapB');goB(n)}}
+function layoutB(f,anim){phB.querySelectorAll('.page').forEach(p=>{const i=+p.dataset.p;p.style.transition=anim?'transform .34s var(--spring)':'none';p.style.transform=`translateX(${(f-i)*W}px)`});
+ const pill=$('.pill',phB);pill.style.transition=anim?'':'none';pillTo(phB,f);
+ const r=Math.round(f);phB.querySelectorAll('.week button').forEach((b,i)=>b.classList.toggle('on',i===r));
+ const d=DAYS[Math.max(0,Math.min(6,r))];$('.dl',phB).textContent=`${d[0]} ${d[1]} · ${d[2]?d[2]+' عناصر':'لا شي'}`}
+function goB(n){cur=n;layoutB(n,true)}
+async function playB(){cur=3;layoutB(3,false);const fg=$('.finger',phB);await wait(300);
+ fg.style.transition='none';fg.style.transform='translateX(0)';fg.style.opacity=1;await wait(250);
+ const t0=performance.now(),D=700,X=W*.6;
+ await new Promise(res=>{(function step(t){const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fg.style.transform=`translateX(${e*X}px)`;layoutB(3+e*X/W,false);k<1?requestAnimationFrame(step):res()})(t0)});
+ fg.style.transition='opacity .2s';fg.style.opacity=0;hap('hapB');goB(4)}
+
+/* C */
+const phC=$('#phC');
+function buildC(){phC.innerHTML=shell(`<div class="list">${listHTML(3,true)}</div>`);pillTo(phC,3);$('[data-tab]',phC).onclick=toNow}
+function toNow(){const l=$('.list',phC),n=$('.now',l);const target=n.offsetTop-l.clientHeight*.3;const from=l.scrollTop,t0=performance.now(),D=560;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){l.scrollTop=target;return}
+ (function step(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);l.scrollTop=from+(target-from)*e;if(k<1)requestAnimationFrame(step)})(t0)}
+async function playC(){buildC();$('.list',phC).scrollTop=0;await wait(450);toNow()}
+
+buildA();buildB();buildC();
+document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a)return;({playA,resetA:buildA,playB,playC})[a]()});
+addEventListener('resize',()=>{W=$('.view',phB).clientWidth;layoutB(cur,false);pillTo(phA,3);pillTo(phC,3)});
+</script>
+</body>
+</html>
